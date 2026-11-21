@@ -22,7 +22,7 @@ WORKSPACE = Path(
 ).resolve()
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 
-GITHUB_PAT = os.getenv("GITHUB_PAT")
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 NPX = "npx.cmd" if os.name == "nt" else "npx"
 SHELL_SERVER = AGENT_DIR / "servers" / "shell_server.py"
@@ -119,9 +119,9 @@ tools = [filesystem_tools, shell_tools]
 
 # 6. Add GitHub tools when a token is available
 
-if GITHUB_PAT:
+if GITHUB_TOKEN:
     github_url = "https://api.githubcopilot.com/mcp/"
-    github_headers = {"Authorization": f"Bearer {GITHUB_PAT}"}
+    github_headers = {"Authorization": f"Bearer {GITHUB_TOKEN}"}
 
     # Reading from GitHub does not need approval.
     github_read_tools = McpToolset(
