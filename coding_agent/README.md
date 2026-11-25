@@ -2,6 +2,12 @@
 
 `coding_agent` is a Google Agent Development Kit (ADK) agent designed to build, test, debug, run, and publish small Python web applications inside an isolated local workspace. It combines **Filesystem**, **Safe-Shell**, and **GitHub** Model Context Protocol (MCP) toolsets with strict security guardrails and Human-in-the-Loop (HITL) approval controls.
 
+## Demo
+
+Screen recording: `coding_agent` writes code, runs it, and pushes it to GitHub using MCP tools.
+
+[▶ Watch the demo](demo/mcp-code-run-and-github-push.mp4)
+
 ## Project Structure
 
 ```
