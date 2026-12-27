@@ -85,7 +85,19 @@ Google ADK supports five practical graph patterns. Four are foundational buildin
 Nodes run one after another in a strict straight line. The output of Node A becomes the input of Node B, and so on. This can be **pure Python** (no LLM calls) or a **hybrid mix** of LLM agents, Python functions, and shared state.
 
 ```text
-START ──► Node A ──► Node B ──► Node C ──► Output
+  START
+    │
+    ▼
+  Node A
+    │
+    ▼
+  Node B
+    │
+    ▼
+  Node C
+    │
+    ▼
+  Output
 ```
 
 **Best for:** Multi-step calculations, data transformation pipelines, and content generation followed by structured formatting.
@@ -95,9 +107,21 @@ START ──► Node A ──► Node B ──► Node C ──► Output
 One input fans out to multiple independent nodes that run **at the same time**. A `JoinNode` collects every branch's result (fan-in) and passes them together to a downstream node for final synthesis.
 
 ```text
-          ┌──► Node A ──┐
-START ────┼──► Node B ──┼──► JoinNode ──► Summary Node ──► Output
-          └──► Node C ──┘
+          START
+            │
+  ┌─────────┼─────────┐
+  ▼         ▼         ▼
+Node A    Node B    Node C
+  │         │         │
+  └─────────┼─────────┘
+            ▼
+        JoinNode
+            │
+            ▼
+      Summary Node
+            │
+            ▼
+          Output
 ```
 
 **Best for:** Analyzing the same input from multiple angles simultaneously (sentiment, issues, recommendations) and running independent checks concurrently to save latency.
@@ -107,9 +131,20 @@ START ────┼──► Node B ──┼──► JoinNode ──► Summ
 A classifier node inspects the input and produces a structured label. A router function returns `Event(route=...)` so only the **single matching branch** executes next.
 
 ```text
-                                 ┌── "branch_a" ──► Specialist A
-START ──► Classifier ──► Router ─┼── "branch_b" ──► Specialist B
-                                 └── "branch_c" ──► Specialist C
+                  START
+                    │
+                    ▼
+               Classifier
+                    │
+                    ▼
+                 Router
+                    │
+     ┌──────────────┼──────────────┐
+     ▼              ▼              ▼
+ "branch_a"     "branch_b"     "branch_c"
+     │              │              │
+     ▼              ▼              ▼
+Specialist A   Specialist B   Specialist C
 ```
 
 **Best for:** Customer support triage, intent routing, escalation logic, and dynamic agent/tool selection.
@@ -119,10 +154,22 @@ START ──► Classifier ──► Router ─┼── "branch_b" ──► Sp
 Output flows from a generator node to an evaluator node. A router checks whether the result meets a quality threshold (or hits a maximum retry limit). If not, the graph **loops back** to the generator with feedback until approved or capped.
 
 ```text
-START ──► Generator ──► Reviewer ──► Route Check
-              ▲                          │
-              └────── "revise" ──────────┤
-                                         └── "finish" ──► Final Output
+                    START
+                      │
+                      ▼
+          ┌─────► Generator
+          │           │
+          │           ▼
+          │       Reviewer
+          │           │
+          │           ▼
+          │      Route Check
+          │     ┌─────┴─────┐
+          │     │           │
+          │ "revise"    "finish"
+          │     │           │
+          └─────┘           ▼
+                      Final Output
 ```
 
 **Best for:** Draft-and-critique writing, code generation with review/test retries, and self-correcting extractions. Always define a hard stop (like `MAX_REVISIONS`) and reset loop counters on finish.
@@ -132,11 +179,39 @@ START ──► Generator ──► Reviewer ──► Route Check
 A **complex workflow** combines two, three, or all four previous patterns inside a single `Workflow` graph to mirror real-world business pipelines.
 
 ```text
-                                        ┌──► Fact-Check Agent ──┐
-START ──► Parser ──► Intent Router ─────┼──► Risk Check Agent ──┼──► JoinNode ──► Drafter ──► Reviewer
-                         │              └──► Policy Lookup ─────┘                    ▲             │
-                         │                                                           └── "revise" ─┘
-                         └── "simple_faq" ──► Quick Reply Agent ──► Output                "approve" ──► Output
+                  START
+                    │
+                    ▼
+                 Parser
+                    │
+                    ▼
+              Intent Router
+                    │
+      ┌─────────────┴─────────────┐
+      │                           │
+"simple_faq"                  "complex"
+      │                           │
+      ▼              ┌────────────┼────────────┐
+ Quick Reply         ▼            ▼            ▼
+    Agent       Fact-Check   Risk Check  Policy Lookup
+      │            Agent        Agent          │
+      │              │            │            │
+      │              └────────────┼────────────┘
+      │                           ▼
+      │                       JoinNode
+      │                           │
+      │                           ▼
+      │              ┌───────► Drafter
+      │              │            │
+      │              │            ▼
+      │              │        Reviewer
+      │              │      ┌─────┴─────┐
+      │              │      │           │
+      │              │  "revise"    "approve"
+      │              │      │           │
+      │              └──────┘           │
+      ▼                                 ▼
+   Output                            Output
 ```
 
 For example, an enterprise support or document-review pipeline might:
@@ -146,7 +221,6 @@ For example, an enterprise support or document-review pipeline might:
 4. Use an **iterative** draft-review loop before sending the final response.
 
 > **Note:** The five folders in this repository isolate the four foundational patterns (`Sequential`, `Conditional`, `Parallel`, and `Iterative`) so each concept is easy to learn independently before combining them into complex workflows.
-
 ---
 
 ## 5. Directory Structure
